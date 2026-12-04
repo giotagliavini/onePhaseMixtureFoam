@@ -14,6 +14,10 @@ FoamFile
     object      controlDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+libs
+(
+    "libfixedFluxSaturationBC.so"
+);
 
 application     onePhaseMixtureFoam;
 
@@ -23,13 +27,13 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         600;
+endTime         480;      // 1.1 x the twin time at the measured centroid, 421.4 s
 
-deltaT          1.0e-4;
+deltaT          0.0001;
 
-writeControl    timeStep;
+writeControl    timeStep;     // write every writeInterval seconds, whatever deltaT is
 
-writeInterval   10000;
+writeInterval   10000;    // steps: every 1 s
 
 purgeWrite      0;
 
@@ -47,7 +51,7 @@ runTimeModifiable yes;
 
 adjustTimeStep   no;
 
-maxCo            0.001;
+maxCo            0.001; //0.2;
 maxDeltaT        0.01;
 
 

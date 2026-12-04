@@ -43,11 +43,15 @@ mixture
     }
     transport
     {
-        muw           9.0e-4;
+        muw           1.0e-3;
         L             0.4;
         rhow          1000;
-        zetaCoeff     19.1050;
-        alpha         8.8346;
+        // zeta = zetaCoeff*(1 + alpha*exp(0.5*alpha*Se/max(1 - Se, Sr)))  (updateZeta.H)
+        zetaModel     constant;
+        zetaCoeff     83;
+        alpha         0;
+        beta          0;
+        // before 2026-10-19: zetaCoeff 19.1050, alpha 8.8346 (rescaled zetaFunc/alphaFunc law, not used any more)
     }
 }
 

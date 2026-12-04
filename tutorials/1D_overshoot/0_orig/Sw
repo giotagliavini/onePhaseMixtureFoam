@@ -30,14 +30,28 @@ boundaryField
     {
         type            empty;
     }
+    
     top
     {
-        type            fixedValue;
-        value           uniform 0.426;
+        //type            zeroGradient; 
+        type		 fixedValue; 
+        value           uniform 0.425665;
+        //type            mixed;
+        //refValue        uniform 1.0;      // Target saturation
+        //refGradient     uniform 0.0;        // Zero gradient
+        //valueFraction   uniform 0.5;              // Blend: 80% value, 20% gradient
+
     }
+    
     bottom
     {
         type            zeroGradient;
+        //type            fixedValue;
+        //value           $internalField;
+        //type            inletOutlet;
+        //inletValue      $internalField;  // Residual if flow reverses
+        //value           uniform 0.0;
+        //phi             phi;
     }
 }
 

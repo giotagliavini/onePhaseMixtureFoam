@@ -46,8 +46,12 @@ mixture
         muw           1.0e-3;
         L             0.4;
         rhow          1000;
-        zetaCoeff     100;
-        alpha         3.8;
+        // zeta = zetaCoeff*(1 + alpha*exp(0.5*alpha*Se/max(1 - Se, Sr)))  (updateZeta.H)
+        zetaModel     exponential;
+        zetaCoeff     170.86;
+        alpha         3.101;
+        beta          0;
+        // before 2026-10-19: zetaCoeff 19.1050, alpha 8.8346 (rescaled zetaFunc/alphaFunc law, not used any more)
     }
 }
 

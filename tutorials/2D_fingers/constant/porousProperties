@@ -15,42 +15,45 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-porousModel     vanGenuchten;
-
-// Van Genuchten coefficients
-coefficients
-{
-    SeMin           1.0e-4;
-    Smax            1.0;
-    Sr              0.05;
-    nIm             6.23;
-    lIm             0.8;
-    pc0Im           554;
-    nDr             10.57;
-    lDr             0.2;
-    pc0Dr           984.90;
-}
-
-/*
-// Alternative: Brooks-Corey model
-porousModel     brooksCorey;
+porousModel 		vanGenuchten;
 
 coefficients
 {
-    SeMin           1.0e-4;
-    Smax            1.0;
-    Sr              0.01;
-    lambdaIm        3.23;
-    pcdIm           655.56;
-    lambdaDr        10.57;
-    pcdDr           984.90;
+	// Van Genuchten coefficients
+	SeMin                 1.0e-4;
+	Smax                  1.0;
+	Sr                    0.046; //0.046; 
+	nIm                   6.23; // 2.58; 
+	lIm                   0.5;
+	pc0Im                 225.5574;
+	nDr                   10.57; //13.84; 
+	lDr                   0.2;
+	pc0Dr                 451.1147;
+	SeMax                 1.0;      // the solver reads SeMax (default 0.999), not Smax
+	hysteresis            yes;
+	hystSpan              0.05;
 }
-*/
+
+/*porousModel 		brooksCorey;
+
+coefficients
+{
+	// Van Genuchten coefficients
+	SeMin                 1.0e-4;
+	Smax                  1.0;
+	Sr                    0.01; //0.046; 
+	lambdaIm              3.23; // 2.58; 
+	pcdIm                 655.56; // 116.28; //1/alpha 
+	lambdaDr              10.57; //13.84; 
+	pcdDr                 984.90; //1250;
+}*/
 
 limiters
 {
-    dpcdSwSmall     -1e+4;
-    KrSmall         1e-6;
+        dpcdSwSmall       0;  // model R0p052_z83_c0p406_l8_sig0p05_Dr2_lim3000_1p0mm; dpcdSw clipped to [dpcdSwMin, dpcdSwMax] (createPorousFields.H)
+        dpcdSwMin         -3000;
+        dpcdSwMax         -0.1;
+	KrSmall		   1e-5;	
 }
 
 // ************************************************************************* //

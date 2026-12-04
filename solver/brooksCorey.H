@@ -52,16 +52,19 @@ public:
         pcd_(pcd)
     {}
 
-    // Compute capillary pressure from effective saturation
-    volScalarField computePc(const volScalarField& Se) const
+    // Compute capillary pressure from the saturation of the capillary curves
+    // (the solver passes Swc = Sw limited to [Sr, SwCap])
+    volScalarField computePc(const volScalarField& S) const
     {
-        return pcd_ * pow(Se, -1.0/lambda_);
+        return pcd_ * pow(S, -1.0/lambda_);
     }
-    
-    // Compute derivative of capillary pressure with respect to water saturation
-    volScalarField computedPcdSw(const volScalarField& Se, const dimensionedScalar Sr) const
+
+    // Derivative of computePc with respect to its argument, i.e. dpc/dSw
+    // when the argument is Swc (2026-10-22: was -(pcd/lambda)/(1 - Sr)
+    // Se^(-1/(lambda - 1)), a wrong exponent)
+    volScalarField computedPcdSw(const volScalarField& S) const
     {
-        return -(pcd_ / lambda_) * (1.0 / (1.0 - Sr)) * pow(Se, -1.0 / (lambda_ - 1.0));
+        return -(pcd_ / lambda_) * pow(S, -1.0/lambda_ - 1.0);
     }
     
     // Compute relative permeability from effective saturation  

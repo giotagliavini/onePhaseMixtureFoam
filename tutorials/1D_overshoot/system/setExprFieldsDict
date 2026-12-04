@@ -14,19 +14,16 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Generates the random absolute permeability field used in 0_orig/Kabs:
-// log-uniformly distributed between 1e-9 and 1e-8 m^2.
-// Run with:  setExprFields
+// Preload any required fields (optional)
+readFields      ( Sw );
 
-readFields      ( Kabs );
-
-expressions
-(
-    Kabs
-    {
-        field       Kabs;
-        expression  "exp( log(1e-9) + (log(1e-8) - log(1e-9)) * rand() )";
-    }
+expressions (
+        Kabs 
+     	{
+		field Sw;
+		expression "0.046*rand() % (0.046 - 0.01 + 1) + 0.01";
+	}
 );
+
 
 // ************************************************************************* //

@@ -3,60 +3,76 @@
 About onePhaseMixtureFoam
 -------------------------
 
-onePhaseMixtureFoam is a free, open-source CFD solver based on OpenFOAM capable of simulating multiphase flow instabilities in unsaturated porous media. 
-The solver employs a hyperbolic momentum formulation derived from mixture theory to capture non-equilibrium phenomena such as saturation overshoot and gravity fingering that cannot be reproduced by conventional Richards equation-based approaches.
-The implementation is based on mixture theory with a simplified single-phase formulation that neglects the density and viscosity of air and assumes the solid rigid with constant porosity. A second viscosity term transforms the momentum equation from parabolic to hyperbolic, allowing the formation of a finite-speed traveling wave and non-equilibrium front dynamics. 
+onePhaseMixtureFoam is a free, open-source OpenFOAM solver for multiphase flow instabilities in
+unsaturated porous media.
 
-The code is developed by Dr. Giorgia Tagliavini (Laboratory for Computational Engineering, Empa, Swiss Federal Laboratories for Materials Science and Technology, Dübendorf, Switzerland). The mathematical formulation was conceptualized by Dr. Ivan Lunati (Laboratory for Computational Engineering, Empa, Swiss Federal Laboratories for Materials Science and Technology, Dübendorf, Switzerland).
+In place of the Darcy-Buckingham law, it solves the Navier-Stokes momentum equation for the water
+phase, with a Darcy drag for momentum exchange with a rigid porous matrix and an inviscid air phase
+of negligible density. The continuity equation is a hyperbolic transport equation for the
+saturation and, with inertia retained in the momentum equation, the coupled system stays hyperbolic
+with finite propagation speeds. Neglecting inertia and viscous stresses recovers Richards equation.
+
+Two closures control the non-equilibrium dynamics, and both are needed: a **second viscosity** acts
+as a finite-rate capillary-pressure relaxation and generates the overshoot at the wetting front,
+while **capillary hysteresis** persists at rest and holds the saturation plateau behind it. A
+constant second viscosity alone gives an overshoot with no plateau; hysteresis alone leaves the
+first wetting front monotonic.
+
+Developed by Dr. Giorgia Tagliavini, Laboratory for Computational Engineering, Empa, Dübendorf,
+Switzerland. The mathematical formulation was conceptualized by Dr. Ivan Lunati (same affiliation).
 
 Code capabilities
 -----------------
-* Modified PIMPLE algorithm for saturation-velocity coupling instead of traditional pressure-velocity coupling
-* Van Genuchten-Mualem for capillary pressure and relative permeability
-* Second viscosity implementation with semi-implicit correction for numerical robustness  
-* Captures saturation overshoot across five orders of magnitude in infiltration rates
-* Reproduces gravity fingering instabilities in 2D and 3D heterogeneous media
-* Excellent parallel scaling performance 
+* Momentum-based mixture-theory formulation, hyperbolic in saturation and velocity
+* Modified PIMPLE algorithm with saturation-velocity coupling, no separate pressure equation
+* Constant or saturation-dependent second viscosity, with a semi-implicit discretization that
+  relaxes the time-step restriction at large ζ
+* Play-type capillary hysteresis with regularized scanning curves, carried by one stored field
+  per cell
+* van Genuchten-Mualem and Brooks-Corey relations, with independent shape and air-entry parameters
+  on the wetting and drainage branches; relative permeability evaluated on the wetting curve
+* Runs from 1D columns to 3D domains; tested to 16 million cells on 1152 MPI ranks
 
 Compatibility
 -------------
-The code is prepared for compilation with OpenFOAM v2212 or later versions (https://www.openfoam.com/news/main-news/openfoam-v2212)
+OpenFOAM v2212 or later (https://www.openfoam.com/news/main-news/openfoam-v2212)
 
 Compilation
 -----------
 Note: the scripts must be run from terminals with sourced OpenFOAM v2212+
 
 ```bash
-# Navigate to solver directory
 cd onePhaseMixtureFoam/solver
-
-# Compile the solver
 wmake
-
-# Verify installation
 which onePhaseMixtureFoam
 ```
 
 Tutorials
 ---------
-* **1D_overshoot**: Demonstrates saturation overshoot formation during vertical infiltration, reproducing DiCarlo (2004) experiments
+* **1D_overshoot**: saturation overshoot during infiltration into dry 20/30 sand, compared with
+  DiCarlo (2004)
+* **2D_fingers**: gravity fingering in dry 14/20 sand with a correlated log-normal permeability
+  field, compared with Glass et al. (1989a)
 
-![Fig_09](docs/1D_DiCarlo.001.jpeg)
+Each case contains `0_orig/`, `constant/` and `system/`, plus a `./run` script that copies
+`0_orig/` to `0/` before running. The 3D scaling case is not distributed.
 
-* **2D_fingers**: Shows gravity fingering instabilities in heterogeneous porous media with randomly initialized permeability field
-
-  ![Fig_10](https://github.com/user-attachments/assets/c89b8a57-5452-47ee-a613-234b76083acd)
-
-Each tutorial directory contains:
-- Complete OpenFOAM case setup (0/, constant/, system/)
-- ./run script with case description 
+![Gravity fingering in a 2D heterogeneous permeability field](docs/FINGERS_2D.gif)
 
 Cite this work as
 -----------------
-*  Tagliavini, G., Lunati, I. Saturation overshoot and gravity fingering with a hyperbolic mixture-theory formulation. Available at SSRN: https://ssrn.com/abstract=6308718 or http://dx.doi.org/10.2139/ssrn.6308718  [Submitted to: Advances in Water Resources].
+* Tagliavini, G., Lunati, I. A momentum-based mixture-theory formulation for saturation overshoot
+  and the onset of gravity fingering in unsaturated porous media. [Submitted to: Advances in Water
+  Resources].
+
+An earlier version is available as a preprint at https://ssrn.com/abstract=6308718; its results
+will not reproduce with this code, which implements a revised model.
 
 License
 -------
-onePhaseMixtureFoam is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See http://www.gnu.org/licenses/, for a description of the GNU General Public License terms under which you can copy the files.
+onePhaseMixtureFoam is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version. See http://www.gnu.org/licenses/, for a
+description of the GNU General Public License terms under which you can copy the files.
 
 ****************************************************************************
